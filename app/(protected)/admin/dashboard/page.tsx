@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFirestore } from '@/firebase';
 import { collection, onSnapshot, doc, getDocs, query, where, orderBy, limit, documentId, startAfter, Timestamp, DocumentSnapshot } from 'firebase/firestore';
-import { Loader2, Coins, Award, Settings, Building2, UserCheck, Gift, Save, Search, Crown, Trash2, Trophy, Users as UsersIcon } from 'lucide-react';
+import { Loader2, Coins, Award, Settings, Building2, UserCheck, Gift, Save, Search, Crown, Trash2, Trophy, Users as UsersIcon, Activity } from 'lucide-react';
 import type { UserProfile, AirdropConfig, TournamentConfig, PrizeTier, ConcludedTournament } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
@@ -372,6 +372,21 @@ function EligibleUsersManager({ showEnrollButton = false, forTournament = false 
     const [enrolling, setEnrolling] = useState<string | null>(null);
     const [isEnrollingAll, setIsEnrollingAll] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [tournamentId, setTournamentId] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (forTournament && firestore) {
+            const configDocRef = doc(firestore, 'config', 'tournament');
+            const unsubscribe = onSnapshot(configDocRef, (docSnap) => {
+                if (docSnap.exists() && docSnap.data().isActive) {
+                    setTournamentId(docSnap.id);
+                } else {
+                    setTournamentId(null);
+                }
+            });
+            return () => unsubscribe();
+        }
+    }, [forTournament, firestore]);
 
     const fetchUsers = useCallback(async (startAfterDoc: DocumentSnapshot | null = null, refresh: boolean = false) => {
         if (!firestore) return;
@@ -457,9 +472,10 @@ function EligibleUsersManager({ showEnrollButton = false, forTournament = false 
     }
 
     const handleEnrollUser = async (userId: string) => {
+        if (!tournamentId) return;
         setEnrolling(userId);
         try {
-            await enrollUserInTournament(userId);
+            await enrollUserInTournament(userId, tournamentId);
             setEligibleUsers(prev => prev.filter(u => u.id !== userId));
         } finally {
             setEnrolling(null);
@@ -467,11 +483,10 @@ function EligibleUsersManager({ showEnrollButton = false, forTournament = false 
     };
 
     const handleEnrollAll = async () => {
-        if (!eligibleUsers.length) return;
+        if (!eligibleUsers.length || !tournamentId) return;
         setIsEnrollingAll(true);
-        const userIds = eligibleUsers.map(u => u.id!);
         try {
-            await enrollAllEligibleUsers(userIds);
+            await enrollAllEligibleUsers(tournamentId);
             handleRefresh();
         } finally {
             setIsEnrollingAll(false);

@@ -22,7 +22,7 @@ import {
 } from 'firebase/auth';
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { doc, serverTimestamp, onSnapshot, updateDoc, runTransaction, arrayUnion, query, collection, where, documentId, getDocs, writeBatch, deleteDoc, setDoc, getDoc, increment, addDoc, orderBy, Timestamp, arrayRemove, Firestore } from 'firebase/firestore';
-import type { UserProfile, WithdrawalRequest, ActiveBoost, DailyAdCoin, SessionConfig, AdWatchEvent, AirdropConfig, ChatMessage, KuberBlock, KuberRequest, KuberId } from '@/lib/types';
+import type { UserProfile, WithdrawalRequest, ActiveBoost, DailyAdCoin, SessionConfig, AdWatchEvent, AirdropConfig, ChatMessage, KuberBlock, KuberRequest, KuberId, Note, NoteComment, TournamentConfig } from '@/lib/types';
 import { useToast, toast as toastFn } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -121,6 +121,14 @@ interface AuthContextType {
   dailyAdCoins: DailyAdCoin[];
   t: (key: string) => string;
   setLanguage: (lang: string) => void;
+  makeUserPromoter: (userId: string) => Promise<void>;
+  enrollUserInTournament: (userId: string, tournamentId: string) => Promise<void>;
+  enrollAllEligibleUsers: (tournamentId: string) => Promise<void>;
+  adminUpdatePayoutStatus: (tournamentId: string, userId: string, status: 'pending' | 'paid' | 'failed') => Promise<void>;
+  updateTournamentConfig: (config: Partial<TournamentConfig>) => Promise<void>;
+  withdrawTournament: () => Promise<void>;
+  unenrollUserFromTournament: (userId: string) => Promise<void>;
+  unenrollAllTournamentUsers: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -390,7 +398,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         deviceNames: [navigator.userAgent],
         ipAddresses: [],
         notes: [],
-        chat: null,
+        chat: [],
         unreadSupportRepliesCount: 0,
         adsUnlocked: false,
         hasUnreadAdminMessage: false,
@@ -512,7 +520,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                          if ((note.status || 'pending') === 'pending' && !note.isReadByAdmin) {
                             userUnread++;
                          } else {
-                            if (note.comments?.some(c => c.authorId !== user.uid && !c.isRead)) {
+                            if (note.comments?.some((c: NoteComment) => c.authorId !== user.uid && !c.isRead)) {
                                 userUnread++;
                             }
                          }
@@ -1216,7 +1224,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const adminTerminateUserSession = useCallback(async (userId: string) => {
     const isAdmin = userProfile?.isAdmin || userProfile?.id === 'ZzOKXow0RlhaK3snDD0BLcbeBL62';
     if (!isAdmin) {
-        toast({ title: 'Unauthorized', description: 'You do not have permission.', variant: 'destructive' });
+        toast({ title: 'Unauthorized', description: 'You are not an admin.', variant: 'destructive' });
         throw new Error('Not an admin');
     }
 
@@ -2347,6 +2355,46 @@ const creditCrushOracleInstall = useCallback(async () => {
     }
   }, [user, userProfile, firestore, toast]);
 
+  const makeUserPromoter = useCallback(async (userId: string) => {
+    // Placeholder implementation
+    console.log('makeUserPromoter', userId);
+  }, []);
+
+  const enrollUserInTournament = useCallback(async (userId: string, tournamentId: string) => {
+    // Placeholder implementation
+    console.log('enrollUserInTournament', userId, tournamentId);
+  }, []);
+
+  const enrollAllEligibleUsers = useCallback(async (tournamentId: string) => {
+    // Placeholder implementation
+    console.log('enrollAllEligibleUsers', tournamentId);
+  }, []);
+
+  const adminUpdatePayoutStatus = useCallback(async (tournamentId: string, userId: string, status: 'pending' | 'paid' | 'failed') => {
+    // Placeholder implementation
+    console.log('adminUpdatePayoutStatus', tournamentId, userId, status);
+  }, []);
+
+  const updateTournamentConfig = useCallback(async (config: Partial<TournamentConfig>) => {
+    // Placeholder implementation
+    console.log('updateTournamentConfig', config);
+  }, []);
+
+  const withdrawTournament = useCallback(async () => {
+    // Placeholder implementation
+    console.log('withdrawTournament');
+  }, []);
+
+  const unenrollUserFromTournament = useCallback(async (userId: string) => {
+    // Placeholder implementation
+    console.log('unenrollUserFromTournament', userId);
+  }, []);
+
+  const unenrollAllTournamentUsers = useCallback(async () => {
+    // Placeholder implementation
+    console.log('unenrollAllTournamentUsers');
+  }, []);
+
   useEffect(() => {
     if (loading || isSigningIn) return;
 
@@ -2439,7 +2487,15 @@ const creditCrushOracleInstall = useCallback(async () => {
     creditCrushOracleInstall,
     dailyAdCoins,
     t,
-    setLanguage
+    setLanguage,
+    makeUserPromoter,
+    enrollUserInTournament,
+    enrollAllEligibleUsers,
+    adminUpdatePayoutStatus,
+    updateTournamentConfig,
+    withdrawTournament,
+    unenrollUserFromTournament,
+    unenrollAllTournamentUsers
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

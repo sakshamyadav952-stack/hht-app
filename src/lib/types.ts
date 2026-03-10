@@ -43,6 +43,34 @@ export type TournamentConfig = {
   isActive: boolean;
 };
 
+export type AirdropConfig = {
+  headline: string;
+  tagline: string;
+  referralLimit: number;
+  rewardAmount: number;
+  bonusReferralTarget: number;
+  bonusReward: number;
+  completionBonus: number;
+  isActive: boolean;
+  expiryDate?: Timestamp | Date;
+  bonusDeadline?: Timestamp | Date;
+};
+
+export type ConcludedTournament = {
+  id: string;
+  headline: string;
+  concludedAt: Timestamp;
+  winners: {
+    userId: string;
+    rank: number;
+    profileCode: string;
+    fullName: string;
+    score: number;
+    prize: number;
+  }[];
+  payouts: { [key: string]: 'pending' | 'paid' | 'failed' };
+};
+
 export type ChatMessage = {
   id: string;
   text: string;
@@ -67,6 +95,15 @@ export type UserProfile = {
   unclaimedCoins: number;
   miningStartTime: number | null;
   sessionEndTime: number | null;
+  sessionBaseEarnings: number;
+  sessionReferralEarnings: number;
+  sessionMissedCoinEarnings: number;
+  miningRate2H?: number;
+  cooldownEnd2H?: number | null;
+  miningRate4H?: number;
+  cooldownEnd4H?: number | null;
+  miningRate8H?: number;
+  cooldownEnd8H?: number | null;
   lastTransactionTimestamp?: number | null;
   spinCount: number;
   spinCooldownEnd: number | null;
@@ -93,6 +130,7 @@ export type UserProfile = {
   hasUnreadAdminMessage?: boolean;
   hasUnreadUserMessage?: boolean;
   chatStatus?: 'open' | 'resolved' | null;
+  chat?: ChatMessage[];
   kuberBlocks?: KuberBlock[];
   kuberRequests?: KuberRequest[];
   kuberApprovalRequests?: KuberRequest[];
@@ -104,6 +142,35 @@ export type UserProfile = {
   tournamentScoreLastUpdated?: Timestamp;
   usdcAddress?: string;
   tournamentWinning?: number;
+  deviceNames?: string[];
+  ipAddresses?: string[];
+  notes?: Note[];
+  crushOracleInstalled?: boolean;
+  hasRatedOnPlayStore: boolean;
+  airdropReferralsCount: number;
+  airdropBonusClaimed: boolean;
+  airdropCompletionBonusClaimed: boolean;
+  unreadSupportRepliesCount: number;
+};
+
+export type Note = {
+  id: string;
+  text: string;
+  authorId: string;
+  authorName: string;
+  timestamp: Timestamp;
+  isReadByAdmin?: boolean;
+  status?: 'pending' | 'resolved';
+  comments?: NoteComment[];
+};
+
+export type NoteComment = {
+  id: string;
+  text: string;
+  authorId: string;
+  authorName: string;
+  timestamp: Timestamp;
+  isRead?: boolean;
 };
 
 export type WithdrawalRequest = {
@@ -171,4 +238,8 @@ export type Transaction = {
 export type UniversalMessage = {
     text: string;
     updatedAt: Timestamp;
+};
+
+export type SessionConfig = {
+  durationMinutes: number;
 };
